@@ -11,3 +11,6 @@
 
 # Ignore node modules
 /node_modules
+# Claude Code personal settings and cluster credentials
+.claude/settings.local.json
+*kubeconfig*.yaml
