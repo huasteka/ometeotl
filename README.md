@@ -20,41 +20,41 @@ This will build all the configured services in the `docker-compose.yml` file.
 
 Authentication API
 
-Language: __NodeJS 14.21.3__ 
+Language: __NodeJS 24__
 
-Framework: __Sails 1.4.2__
+Framework: __Sails 1.5__
 
-Docker image: [node:14.21.3-slim](https://hub.docker.com/layers/library/node/14.21.3-slim/images/sha256-21b6dc452bd2c066724bd5be0f7256ef81a068c47de1adead10a2f810557de02)
+Docker image: [node:24-slim](https://hub.docker.com/_/node)
 
 ### Tepoztecatl
 
 Storage management API
 
-Language: __Ruby 2.7.3__ 
+Language: __Ruby 4.0__
 
-Framework: __Rails 6.0.3__
+Framework: __Rails 8.1__
 
-Docker image: [ruby:2.7.3-alpine](https://hub.docker.com/layers/library/ruby/2.7.3-alpine/images/sha256-b8ab2d36410d34e3bfb666f9f76d23ea939a145dc32481c8ef67825e2b132559)
+Docker image: [ruby:4.0.10-alpine](https://hub.docker.com/_/ruby)
 
 ### Yacatecuhtli
 
 Finance management API
 
-Language: __Java SDK 8__
+Language: __Java SDK 25__
 
-Framework: __Spring Boot 1.5.3__
+Framework: __Spring Boot 4.2__
 
-Docker image: [amazoncorretto:8-alpine3.20-jdk](https://hub.docker.com/layers/library/amazoncorretto/8-alpine3.20-jdk/images/sha256-98aeb096f72be43ad6fa5f0b2b84c74e62cffe235e9b68471f5b37da2850b499)
+Docker image: [eclipse-temurin:25-jre-alpine](https://hub.docker.com/_/eclipse-temurin)
 
 ### Huitzilopochtli
 
 Sales management API
 
-Language: __PHP 7.4__ 
+Language: __PHP 8.3__
 
-Framework: __Lumen Framework 6__
+Framework: __Lumen Framework 11__
 
-Docker image: [php:7.4-fpm-alpine](https://hub.docker.com/layers/library/php/7.4-fpm-alpine/images/sha256-4ca7fd8bea83cb12e43d192531576ca9a6b6a2d995763d3aaaee34f0d643f206)
+Docker image: [php:8.3-fpm-alpine](https://hub.docker.com/_/php)
 
 ### Tezcatlipoca
 
@@ -62,15 +62,31 @@ Application UI
 
 Language: __Javascript__
 
-Framework: __Vue 3.2.31__
+Framework: __Vue 3.5__
 
-Docker image: [node:14.21.3-slim](https://hub.docker.com/layers/library/node/14.21.3-slim/images/sha256-21b6dc452bd2c066724bd5be0f7256ef81a068c47de1adead10a2f810557de02)
+Docker image: [node:24-slim](https://hub.docker.com/_/node)
+
+### Pahtecatl
+
+API gateway
+
+Language: __Rust 1.80__
+
+Framework: __Salvo 0.68__
+
+Docker image: [distroless/cc-debian12](https://github.com/GoogleContainerTools/distroless)
 
 ### Database
 
-Management System: __PostgreSQL 9.3__
+Management System: __PostgreSQL 19__
 
-Docker image: [postgres:9.3-alpine](https://hub.docker.com/layers/library/postgres/9.3-alpine/images/sha256-e26433e300a445e3ee2b6d8a73ffe1828a53995c3469bb47a574d88456d17e41) 
+Docker image: [postgres:19-alpine](https://hub.docker.com/_/postgres)
+
+### Message broker
+
+Broker: __RabbitMQ 4.4__, management UI on http://localhost:15672
+
+Docker image: [rabbitmq:4.4-management-alpine](https://hub.docker.com/_/rabbitmq)
 
 ## License
 
