@@ -40,11 +40,11 @@ Docker image: [ruby:2.7.3-alpine](https://hub.docker.com/layers/library/ruby/2.7
 
 Finance management API
 
-Language: __Java SDK 8__
+Language: __Java SDK 25__
 
-Framework: __Spring Boot 1.5.3__
+Framework: __Spring Boot 4.2.0__
 
-Docker image: [amazoncorretto:8-alpine3.20-jdk](https://hub.docker.com/layers/library/amazoncorretto/8-alpine3.20-jdk/images/sha256-98aeb096f72be43ad6fa5f0b2b84c74e62cffe235e9b68471f5b37da2850b499)
+Docker image: [eclipse-temurin:25-jre-alpine](https://hub.docker.com/_/eclipse-temurin)
 
 ### Huitzilopochtli
 
@@ -68,9 +68,9 @@ Docker image: [node:14.21.3-slim](https://hub.docker.com/layers/library/node/14.
 
 ### Database
 
-Management System: __PostgreSQL 9.3__
+Management System: __PostgreSQL 18__
 
-Docker image: [postgres:9.3-alpine](https://hub.docker.com/layers/library/postgres/9.3-alpine/images/sha256-e26433e300a445e3ee2b6d8a73ffe1828a53995c3469bb47a574d88456d17e41) 
+Docker image: [postgres:18-alpine](https://hub.docker.com/_/postgres)
 
 ## License
 

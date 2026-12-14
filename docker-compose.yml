@@ -91,7 +91,7 @@ services:
       - postgres-db
   
   postgres-db:
-    image: postgres:9.3-alpine
+    image: postgres:18-alpine
     restart: always
     environment:
       - POSTGRES_USER=root
@@ -99,7 +99,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - shared-disk:/var/lib/postgresql/data
+      - shared-disk:/var/lib/postgresql
       - ./db-migration/init.sh:/docker-entrypoint-initdb.d/init.sh
     networks:
       - shared-vpc

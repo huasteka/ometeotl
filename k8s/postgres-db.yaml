@@ -55,7 +55,7 @@ spec:
     spec:
       containers:
         - name: postgres-db
-          image: postgres:9.3-alpine
+          image: postgres:18-alpine
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5432
@@ -63,7 +63,7 @@ spec:
             - configMapRef:
                 name: postgres-secret
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /var/lib/postgresql
               name: postgres-data
       volumes:
         - name: postgres-data

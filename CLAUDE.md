@@ -11,10 +11,10 @@ Ometeotl is the orchestration repo for the Huasteka stack. It holds no applicati
 | `tezcatlipoca` | UI | Vue 3 / Vite | `app-view` | 9700 → 8080 |
 | `zacatzontli` | Auth API (issues tokens) | Node 14 / Sails 1.4 | `app-auth` | 9701 → 1337 |
 | `tepoztecatl` | Storage/inventory API | Ruby 2.7 / Rails 6.0 | `app-storage` | 9702 → 3000 |
-| `yacatecuhtli` | Finance API | Java 8 / Spring Boot 1.5 | `app-finance` | 9703 → 9703 |
+| `yacatecuhtli` | Finance API | Java 25 / Spring Boot 4.2 | `app-finance` | 9703 → 9703 |
 | `huitzilopochtli` | Sales API | PHP 7.4 / Lumen 6 | `app-sales` | 9704 → 9704 |
 | `pahtecatl` | API gateway | Rust / Salvo | `app-gateway` | 9705 → 9705 |
-| (image) | Database | PostgreSQL 9.3 | `postgres-db` | 5432 |
+| (image) | Database | PostgreSQL 18 | `postgres-db` | 5432 |
 
 ## Commands
 
@@ -25,7 +25,7 @@ docker-compose up --build app-sales       # one service (and its depends_on)
 ./docker-create-images.sh                 # build + push images to Docker Hub (murilocosta/huasteka-<submodule>)
 ```
 
-The compose volume `shared-disk` is a bind mount to `/tmp/docker-volume`, and that directory must exist on the host. `db-migration/init.sh` creates the databases `app_auth`, `app_storage`, `app_finance` and `app_sales`. It runs only when the Postgres data directory is empty, so a new database means wiping the volume.
+The compose volume `shared-disk` is a bind mount to `/tmp/docker-volume`, and that directory must exist on the host. `db-migration/init.sh` creates the databases `app_auth`, `app_storage`, `app_finance` and `app_sales`. It runs only when the Postgres data directory is empty, so a new database means wiping the volume. PostgreSQL 18 keeps its data in a version subdirectory, so volumes mount at `/var/lib/postgresql` (not `.../data`). Data written by 9.3 is not picked up: wipe it in dev, or dump it with the old server and restore it into the new one.
 
 Kubernetes (`k8s/*.yaml`, one file per service: ConfigMap + Deployment + Service) uses the pushed Docker Hub images, not local builds. The `k8s-*.sh` scripts are notes, not reusable scripts: they expect `huasteka-stack-kubeconfig.yaml` in the repo root (not committed) and hard-code pod names, which you must look up with `kubectl get pods` first. Migrations are not run automatically in k8s. Run them by hand in the pods (`php artisan migrate` for sales, `bundle exec rake db:migrate` for storage). In k8s, every service shares the single `morning_star` database. In Compose, each service has its own database.
 
