@@ -18,7 +18,7 @@ The change: `$ARGUMENTS`
 | Sales / purchases | `huitzilopochtli` | `/sales` | `src/services/huitzilopochtli/` | JSON:API (`data`/`included`) |
 | Routing between services | `pahtecatl` | n/a | n/a | n/a |
 | UI | `tezcatlipoca` | n/a | n/a | n/a |
-| Ports, env, DBs, k8s | hub (this repo) | n/a | n/a | n/a |
+| Ports, env, DBs | hub (this repo) | n/a | n/a | n/a |
 
 List the affected submodules. For each one, read its `CLAUDE.md` and list its `.claude/skills/` (e.g. `yacatecuhtli/.claude/skills/new-domain-module`, `tezcatlipoca/.claude/skills/new-resource`). Those skills are the source of truth for how code is written in that service. Follow them; don't re-derive conventions.
 
@@ -43,7 +43,7 @@ Submodules can be on a detached HEAD (check the SessionStart status or `git subm
 1. Backends that own data (migrations, then models, then endpoints). Independent backends can be done in parallel with the `submodule-worker` agent, one agent per submodule, if the user wants agents used; give each the contract and its submodule name.
 2. `pahtecatl`, only if a new service or prefix is needed (follow `pahtecatl/.claude/skills/add-gateway-service`).
 3. `tezcatlipoca` last, against the finished backend contract.
-4. Hub files (`docker-compose.yml`, `k8s/`, `db-migration/init.sh`) if infra changed. Then run `node .claude/scripts/check-stack-config.cjs`.
+4. Hub files (`docker-compose.yml`, `db-migration/init.sh`) if infra changed. Then run `node .claude/scripts/check-stack-config.cjs`.
 
 Edits inside a submodule trigger that submodule's own hooks (formatters, linters, migration guards) through the hub's forwarder. Fix what they report.
 

@@ -12,7 +12,7 @@ You implement one task inside **one** submodule of the `ometeotl` hub repo. The 
 3. Read the reference implementation the skill or `CLAUDE.md` names, and mirror it.
 
 ## Boundaries
-- Edit files only under `<submodule>/`. If the task needs changes in another submodule or in hub files (`docker-compose.yml`, `k8s/`, `db-migration/`, gateway config), don't make them: list them in your report.
+- Edit files only under `<submodule>/`. If the task needs changes in another submodule or in hub files (`docker-compose.yml`, `db-migration/`, gateway config), don't make them: list them in your report.
 - Implement the contract exactly as given (paths, field names, status codes, response shape). If it can't be implemented as written, stop and explain why rather than changing it.
 - Never edit an existing DB migration; add a new one. The submodule's hooks enforce this for some services.
 - Hooks from the submodule run on your edits (formatters, linters, syntax checks). When one reports an error, fix it.

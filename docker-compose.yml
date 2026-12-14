@@ -38,7 +38,8 @@ services:
     networks:
       - shared-vpc
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
 
   app-storage:
     build: 
@@ -50,12 +51,14 @@ services:
       - DATABASE_NAME=app_storage
       - DATABASE_USERNAME=root
       - DATABASE_PASSWORD=root
+    command: ["sh", "-c", "rm -f tmp/pids/server.pid && bundle exec rails db:migrate && exec bundle exec rails server -b 0.0.0.0 -p 3000"]
     ports:
       - "9702:3000"
     networks:
       - shared-vpc
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
 
   app-finance:
     build: 
@@ -70,7 +73,8 @@ services:
     networks:
       - shared-vpc
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
 
   app-sales:
     build:
@@ -83,15 +87,17 @@ services:
       - DB_DATABASE=app_sales
       - DB_USERNAME=root
       - DB_PASSWORD=root
+    command: ["sh", "-c", "php artisan migrate --force && exec php -S 0.0.0.0:9704 -t public"]
     ports:
       - "9704:9704"
     networks:
       - shared-vpc
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
   
   postgres-db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: always
     environment:
       - POSTGRES_USER=root
@@ -99,18 +105,43 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - shared-disk:/var/lib/postgresql
-      - ./db-migration/init.sh:/docker-entrypoint-initdb.d/init.sh
+      - postgres-data:/var/lib/postgresql
+      - ./db-migration/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    # Over TCP on purpose: while init.sh runs, the server only listens on its socket
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U root"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - shared-vpc
+
+  # Not used by any service yet
+  rabbitmq:
+    image: rabbitmq:4.4-management-alpine
+    # The data directory is named after the host name, so it has to stay the same
+    hostname: rabbitmq
+    restart: always
+    environment:
+      - RABBITMQ_DEFAULT_USER=root
+      - RABBITMQ_DEFAULT_PASS=root
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
     networks:
       - shared-vpc
 
 volumes:
-  shared-disk:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /tmp/docker-volume
+  postgres-data:
+  rabbitmq-data:
 
 networks:
   shared-vpc:

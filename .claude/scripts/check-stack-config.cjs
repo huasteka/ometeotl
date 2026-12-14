@@ -1,6 +1,6 @@
 // Cross-checks the stack configuration that has to agree across files:
-//   .gitmodules, docker-compose.yml, k8s/*.yaml, pahtecatl/config/{default,development}.toml,
-//   db-migration/init.sh and docker-create-images.sh.
+//   .gitmodules, docker-compose.yml, pahtecatl/config/{default,development}.toml
+//   and db-migration/init.sh.
 // No dependencies: the parsers below only understand the simple layout these files use.
 // Usage: node .claude/scripts/check-stack-config.cjs     Exit code 1 if any ERROR is found.
 
@@ -56,18 +56,6 @@ function parseCompose(text) {
     }
   }
   return services;
-}
-
-// --- k8s manifests: per file, a list of { kind, name, image, containerPort, port, targetPort }
-function parseK8s(text) {
-  return text.split(/^---\s*$/m).map((doc) => ({
-    kind: (doc.match(/^kind:\s*(\S+)/m) || [])[1],
-    name: (doc.match(/^metadata:\s*\n\s+name:\s*(\S+)/m) || [])[1],
-    image: (doc.match(/^\s+image:\s*(\S+)/m) || [])[1],
-    containerPort: Number((doc.match(/containerPort:\s*(\d+)/) || [])[1]) || undefined,
-    port: Number((doc.match(/^\s+port:\s*(\d+)/m) || [])[1]) || undefined,
-    targetPort: Number((doc.match(/targetPort:\s*(\d+)/) || [])[1]) || undefined,
-  }));
 }
 
 // --- gateway TOML: [proxies.<name>] target_service / target_port
@@ -130,51 +118,13 @@ for (const name of Object.keys(defProxies)) {
   if (!devProxies[name]) error(`gateway development.toml: missing [proxies.${name}] (present in default.toml)`);
 }
 
-// 3. k8s manifests agree with compose.
-const k8sDir = path.join(root, 'k8s');
-const k8sFiles = fs.existsSync(k8sDir) ? fs.readdirSync(k8sDir).filter((f) => /\.ya?ml$/.test(f)) : [];
-for (const [name, svc] of Object.entries(compose)) {
-  const file = k8sFiles.find((f) => f.replace(/\.ya?ml$/, '') === name);
-  if (!file) {
-    warn(`k8s: no manifest for compose service "${name}" (expected k8s/${name}.yaml)`);
-    continue;
-  }
-  const docs = parseK8s(read(`k8s/${file}`));
-  const deployment = docs.find((d) => d.kind === 'Deployment');
-  const service = docs.find((d) => d.kind === 'Service');
-  const [hostPort, containerPort] = svc.ports[0] || [];
-  if (deployment && containerPort && deployment.containerPort !== containerPort) {
-    error(`k8s/${file}: containerPort ${deployment.containerPort} != compose container port ${containerPort}`);
-  }
-  if (service && containerPort && service.targetPort !== containerPort) {
-    error(`k8s/${file}: Service targetPort ${service.targetPort} != compose container port ${containerPort}`);
-  }
-  if (service && hostPort && service.port !== hostPort) {
-    warn(`k8s/${file}: Service port ${service.port} != compose host port ${hostPort}`);
-  }
-  if (svc.context && deployment) {
-    const expected = `murilocosta/huasteka-${svc.context}`;
-    if (!deployment.image || deployment.image.split(':')[0] !== expected) {
-      error(`k8s/${file}: image "${deployment.image}" but expected "${expected}"`);
-    }
-  }
-}
-
-// 4. Every database referenced in compose is created by init.sh.
+// 3. Every database referenced in compose is created by init.sh.
 const initSh = read('db-migration/init.sh') || '';
 const created = new Set([...initSh.matchAll(/CREATE DATABASE\s+(\w+)/gi)].map((m) => m[1]));
 for (const [name, svc] of Object.entries(compose)) {
   for (const env of svc.environment) {
     const m = env.match(/^(?:DATABASE_NAME|DB_DATABASE)=(\w+)$/) || env.match(/^[\w]+=.*postgres(?:ql)?:\/\/[^/]+\/(\w+)/);
     if (m && !created.has(m[1])) error(`db-migration/init.sh: database "${m[1]}" used by ${name} is never created`);
-  }
-}
-
-// 5. docker-create-images.sh builds and pushes every submodule.
-const imagesSh = read('docker-create-images.sh') || '';
-for (const sub of submodules) {
-  if (!new RegExp(`docker build[^\\n]*\\./${sub}\\b`).test(imagesSh)) {
-    warn(`docker-create-images.sh: does not build "${sub}"`);
   }
 }
 

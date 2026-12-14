@@ -14,3 +14,7 @@
 # Claude Code personal settings and cluster credentials
 .claude/settings.local.json
 *kubeconfig*.yaml
+
+# Local secrets
+.env
+.env.*

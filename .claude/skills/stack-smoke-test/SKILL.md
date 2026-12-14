@@ -6,12 +6,12 @@ argument-hint: "[service ...]  e.g. app-gateway app-sales"
 
 # Stack smoke test
 
-Services: `$ARGUMENTS` (default: the whole stack). Compose service names: `app-view`, `app-gateway`, `app-auth`, `app-storage`, `app-finance`, `app-sales`, `postgres-db`.
+Services: `$ARGUMENTS` (default: the whole stack). Compose service names: `app-view`, `app-gateway`, `app-auth`, `app-storage`, `app-finance`, `app-sales`, `postgres-db`, `rabbitmq`.
 
 ## 1. Preconditions
 
 - Docker is running (`docker ps`).
-- The Postgres volume is a bind mount to `/tmp/docker-volume`, which must exist on the Docker host. If `up` fails with a mount error, tell the user to create it.
+- Data is kept in the named volumes `postgres-data` and `rabbitmq-data`. No host directory is needed.
 - `db-migration/init.sh` only runs on an empty data dir. If a service fails because its database is missing, say so. Don't wipe the volume without asking.
 - If infra files changed, first run `node .claude/scripts/check-stack-config.cjs` and `docker compose config -q`.
 
@@ -44,7 +44,7 @@ How to read the results:
 - `502` from the gateway: routing works but the upstream is unreachable (wrong host or port in `pahtecatl/config/development.toml`, or the service is down).
 - `404` from the gateway: no route for that prefix.
 - `401` with a zacatzontli token on storage or finance: the JWT secrets differ between services. That is configuration, not a code bug. Report it.
-- Sales doesn't accept zacatzontli JWTs. It uses its own API tokens (`php artisan user:token`).
+- Sales has no authentication at the moment, so don't expect a 401 from it.
 
 Note: the UI (`tezcatlipoca/src/config.js`) currently calls hard-coded Heroku URLs, not the gateway. A UI check in the browser doesn't exercise the local stack unless that config was changed.
 
