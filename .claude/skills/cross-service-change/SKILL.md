@@ -29,7 +29,7 @@ If the scope is ambiguous (which service owns a new concept, or whether the UI i
 Before editing, write down in your plan, for every interface that crosses a service boundary:
 - method and path **as the owning service sees it** (`/api/...`) and **as the gateway exposes it** (`/<prefix>/api/...`)
 - request body and response body in that service's response shape (see the table), status codes, and error format
-- auth: which token is sent. Storage and finance verify zacatzontli JWTs locally (shared secret). Sales uses its own hashed API tokens.
+- auth: which token is sent. Storage, finance and sales verify zacatzontli JWTs locally (shared secret).
 - any DB migration, and whether it is backwards compatible with the currently deployed code
 
 Every worker gets this contract, so they implement against the same thing.

@@ -34,7 +34,7 @@ Each service repo runs its own CircleCI pipeline, which uploads coverage to Code
 ## Architecture
 
 - **Request flow**: the gateway (`pahtecatl`, `:9705`) is the intended single entry point, but the UI does not use it yet. `tezcatlipoca/src/config.js` hard-codes one Heroku URL per backend. The gateway routes `/<name>/<rest>` to the backend configured as `[proxies.<name>]` and strips the prefix, so `/sales/api/foo` becomes `app-sales:9704/api/foo`. The names are `auth`, `finance`, `sales` and `storage`. Proxy targets are in `pahtecatl/config/default.toml` (localhost ports 9701–9704, for running services natively) and `development.toml` (Compose service hostnames and container ports). `APP_ENV` defaults to `development`. Adding a new backend requires code changes in the gateway; see `pahtecatl/CLAUDE.md`.
-- **Auth**: Zacatzontli issues JWTs. Storage and Finance check the `Authorization` header on their own and read only the user id. Nothing calls the auth service at request time, so token signing secrets must match across services. Sales (Huitzilopochtli) has no authentication at the moment (see its `CLAUDE.md`).
+- **Auth**: Zacatzontli issues JWTs. Storage, Finance and Sales check the `Authorization` header on their own and read only the user id. Nothing calls the auth service at request time, so token signing secrets must match across services (`JWT_SECRET_KEY`; Finance's `prod` profile reads `APPLICATION_JWT_SECRET_KEY`).
 - **Ports must agree in two places**: `docker-compose.yml` and `pahtecatl/config/development.toml` (which uses *container* ports: auth 1337, storage 3000).
 
 ## Claude Code setup (hub)
