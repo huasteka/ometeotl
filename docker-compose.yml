@@ -38,6 +38,9 @@ services:
       context: ./zacatzontli
       dockerfile: Dockerfile
     environment:
+      - REDIS_URL=redis://redis:6379
+      # the seeded user who gives the others their roles
+      - ADMIN_EMAIL=john.doe@example.com
       - DATABASE_URL=postgres://root:root@postgres-db:5432/app_auth
       # the images default to production
       - NODE_ENV=development
@@ -46,6 +49,8 @@ services:
     networks:
       - shared-vpc
     depends_on:
+      redis:
+        condition: service_started
       postgres-db:
         condition: service_healthy
 
@@ -54,6 +59,7 @@ services:
       context: ./tepoztecatl
       dockerfile: Dockerfile
     environment:
+      - REDIS_URL=redis://redis:6379
       - RAILS_ENV=development
       - DATABASE_HOST=postgres-db
       - DATABASE_NAME=app_storage
@@ -65,6 +71,8 @@ services:
     networks:
       - shared-vpc
     depends_on:
+      redis:
+        condition: service_started
       postgres-db:
         condition: service_healthy
 
@@ -73,6 +81,7 @@ services:
       context: ./yacatecuhtli
       dockerfile: Dockerfile
     environment:
+      - REDIS_URL=redis://redis:6379
       - SPRING_PROFILES_ACTIVE=dev
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/app_finance
       - SPRING_DATASOURCE_USERNAME=root
@@ -82,6 +91,8 @@ services:
     networks:
       - shared-vpc
     depends_on:
+      redis:
+        condition: service_started
       postgres-db:
         condition: service_healthy
 
@@ -90,6 +101,7 @@ services:
       context: ./huitzilopochtli
       dockerfile: Dockerfile
     environment:
+      - REDIS_URL=redis://redis:6379
       - DB_CONNECTION=pgsql
       - DB_HOST=postgres-db
       - DB_PORT=5432
@@ -104,9 +116,19 @@ services:
     networks:
       - shared-vpc
     depends_on:
+      redis:
+        condition: service_started
       postgres-db:
         condition: service_healthy
   
+  # sessions and permissions: zacatzontli writes them, the other services read them
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - shared-vpc
+
   postgres-db:
     image: postgres:19-alpine
     restart: always

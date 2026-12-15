@@ -82,6 +82,13 @@ Management System: __PostgreSQL 19__
 
 Docker image: [postgres:19-alpine](https://hub.docker.com/_/postgres)
 
+### Sessions and permissions
+
+Each user has a role. zacatzontli writes what the role allows to Redis, and every API checks it. In Compose,
+`john.doe@example.com` is the System Admin and gives the others their roles (`ADMIN_EMAIL`).
+
+Docker image: [redis:8-alpine](https://hub.docker.com/_/redis)
+
 ### Message broker
 
 Broker: __RabbitMQ 4.4__, management UI on http://localhost:15672
