@@ -39,6 +39,8 @@ services:
       dockerfile: Dockerfile
     environment:
       - DATABASE_URL=postgres://root:root@postgres-db:5432/app_auth
+      # the images default to production
+      - NODE_ENV=development
     ports:
       - "9701:1337"
     networks:
@@ -71,6 +73,7 @@ services:
       context: ./yacatecuhtli
       dockerfile: Dockerfile
     environment:
+      - SPRING_PROFILES_ACTIVE=dev
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/app_finance
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=root
