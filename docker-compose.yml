@@ -3,6 +3,12 @@ services:
     build:
       context: ./tezcatlipoca
       dockerfile: Dockerfile
+      # The browser calls these, so they are host ports
+      args:
+        - VITE_ZACATZONTLI_URL=http://localhost:9701
+        - VITE_TEPOZTECATL_URL=http://localhost:9702
+        - VITE_YACATECUHTLI_URL=http://localhost:9703
+        - VITE_HUITZILOPOCHTLI_URL=http://localhost:9704
     ports:
       - "9700:8080"
     networks:

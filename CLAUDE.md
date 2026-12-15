@@ -33,7 +33,7 @@ Each service repo runs its own CircleCI pipeline, which uploads coverage to Code
 
 ## Architecture
 
-- **Request flow**: the gateway (`pahtecatl`, `:9705`) is the intended single entry point, but the UI does not use it yet. `tezcatlipoca/src/config.js` hard-codes one Heroku URL per backend. The gateway routes `/<name>/<rest>` to the backend configured as `[proxies.<name>]` and strips the prefix, so `/sales/api/foo` becomes `app-sales:9704/api/foo`. The names are `auth`, `finance`, `sales` and `storage`. Proxy targets are in `pahtecatl/config/default.toml` (localhost ports 9701–9704, for running services natively) and `development.toml` (Compose service hostnames and container ports). `APP_ENV` defaults to `development`. Adding a new backend requires code changes in the gateway; see `pahtecatl/CLAUDE.md`.
+- **Request flow**: the gateway (`pahtecatl`, `:9705`) is the intended single entry point, but the UI does not use it yet. `tezcatlipoca/src/config.js` has one URL per backend: Heroku by default, or `VITE_<SERVICE>_URL` at build time (Compose sets the localhost ports). The gateway routes `/<name>/<rest>` to the backend configured as `[proxies.<name>]` and strips the prefix, so `/sales/api/foo` becomes `app-sales:9704/api/foo`. The names are `auth`, `finance`, `sales` and `storage`. Proxy targets are in `pahtecatl/config/default.toml` (localhost ports 9701–9704, for running services natively) and `development.toml` (Compose service hostnames and container ports). `APP_ENV` defaults to `development`. Adding a new backend is config only in the gateway; see `pahtecatl/CLAUDE.md`.
 - **Auth**: Zacatzontli issues JWTs. Storage, Finance and Sales check the `Authorization` header on their own and read only the user id. Nothing calls the auth service at request time, so token signing secrets must match across services (`JWT_SECRET_KEY`; Finance's `prod` profile reads `APPLICATION_JWT_SECRET_KEY`).
 - **Ports must agree in two places**: `docker-compose.yml` and `pahtecatl/config/development.toml` (which uses *container* ports: auth 1337, storage 3000).
 
@@ -53,4 +53,4 @@ Each submodule's skills (e.g. `yacatecuhtli` `new-domain-module`, `tezcatlipoca`
 ## Working with submodules
 
 - Changes inside a service are committed and pushed in that submodule's own repo (`github.com/huasteka/<name>`). Then commit the updated submodule pointer here, as the existing "Update submodules with latest changes" commits do.
-- Adding a new service touches: `.gitmodules`, `docker-compose.yml` (on network `shared-vpc`, and in the gateway's `depends_on` if it is proxied), `db-migration/init.sh` (if it needs a DB), the gateway config/code, and the README's System section.
+- Adding a new service touches: `.gitmodules`, `docker-compose.yml` (on network `shared-vpc`, and in the gateway's `depends_on` if it is proxied), `db-migration/init.sh` (if it needs a DB), the gateway config, and the README's System section.
