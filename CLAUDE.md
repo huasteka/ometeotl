@@ -14,9 +14,9 @@ Ometeotl is the orchestration repo for the Huasteka stack. It holds no applicati
 | `yacatecuhtli`    | Finance API              | Java 25 / Spring Boot 4.2 | `app-finance`   | 9703 → 9703           |
 | `huitzilopochtli` | Sales API                | PHP 8.3 / Lumen 11        | `app-sales`     | 9704 → 9704           |
 | `pahtecatl`       | API gateway              | Rust / Salvo              | `app-gateway`   | 9705 → 9705           |
-| (image)           | Database                 | PostgreSQL 19             | `postgres-db`   | 5432                  |
+| (image)           | Database                 | PostgreSQL 19             | `postgres-db`   | 5432 (localhost only)  |
 | (image)           | Sessions and permissions | Redis 8        | `redis`         | 6379 (localhost only)  |
-| (image)           | Message broker           | RabbitMQ 4.4              | `rabbitmq`      | 5672, 15672 (UI)      |
+| (image)           | Message broker           | RabbitMQ 4.4              | `rabbitmq`      | 5672, 15672 (UI), localhost only |
 
 ## Commands
 
